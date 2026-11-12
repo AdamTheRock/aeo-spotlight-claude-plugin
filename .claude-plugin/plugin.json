@@ -1,0 +1,10 @@
+{
+  "name": "aeo-spotlight-agent",
+  "version": "0.1.0",
+  "description": "Run an AEO Spotlight account through its API: see which questions AI answers without you, pick a suggested topic, draft a page from real sources, fact-check it and propose it for publishing. It never publishes on its own.",
+  "author": { "name": "AEO Spotlight", "url": "https://aeospotlight.com" },
+  "homepage": "https://aeospotlight.com/developers",
+  "repository": "https://github.com/AdamTheRock/aeo-spotlight-claude-plugin",
+  "license": "MIT",
+  "keywords": ["aeo", "ai-visibility", "answer-engine-optimization", "content", "agent"]
+}

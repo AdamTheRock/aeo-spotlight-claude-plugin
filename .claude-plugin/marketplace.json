@@ -1,0 +1,12 @@
+{
+  "name": "aeo-spotlight",
+  "owner": { "name": "AEO Spotlight" },
+  "description": "Claude plugins from AEO Spotlight — run your AI-visibility work with an agent, with a person approving every publish.",
+  "plugins": [
+    {
+      "name": "aeo-spotlight-agent",
+      "source": "./",
+      "description": "Run an AEO Spotlight account through its API: pick a suggested topic, draft from real sources, fact-check, and propose for publishing (a person approves)."
+    }
+  ]
+}
