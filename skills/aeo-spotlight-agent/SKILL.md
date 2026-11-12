@@ -53,8 +53,9 @@ under `daily_credit_ceiling`; "low balance" = under 30 credits.
 - `verification` (on `GET /opportunities` and `GET /gaps` items) is exactly one of:
   `not_run` (never fact-checked) · `passed` · `has_unsupported_claims` · `out_of_date` (the draft changed
   after the last check).
-- Fact-check findings are on `GET /opportunities/{id}` in `factCheckJson` — **a JSON string; parse it
-  again**. Each finding has `claim`, `support` (`unsupported` or `uncertain`), `source` (`deterministic` =
+- Fact-check findings are on `GET /opportunities/{id}` in the `factCheck` object
+  (`runAt`, `hasUnsupported`, `findings`; null when no live check exists). The same item also carries
+  `verification`. (`factCheckJson` is the same report as a string, kept for older clients.) Each finding has `claim`, `support` (`unsupported` or `uncertain`), `source` (`deterministic` =
   a figure not found in any source; `judge` = a claim the sources don't support) and `reason`. Both
   `unsupported` and `uncertain` findings block publishing.
 - `groundingBasis` / `groundingRequirement.satisfied` on `GET /opportunities/{id}` tell you whether a draft
@@ -64,8 +65,10 @@ under `daily_credit_ceiling`; "low balance" = under 30 credits.
 
 ### 1. Check the account
 `GET /me` → note `business_name`, `credits_balance`, `daily_credit_ceiling`, `spent_today`,
-`pending_approvals`, `capabilities`. If `pending_approvals` > 0, remind the user that drafts are waiting
-for their decision.
+`pending_approvals`, `capabilities`. If `pending_approvals` > 0, call `GET /approvals?status=pending`
+(each row has `id`, `action`, `resourceRef` = opportunity id, `question`, `createdAt`). Tell the user
+which drafts are waiting for their decision. Don't propose an opportunity that is already in that list
+again.
 
 ### 2. Look at open work first
 `GET /gaps` — opportunities already in progress (`pending`, `brief_generated`, `content_created`).
@@ -113,14 +116,18 @@ Optionally, to see what the pages AI already cites for that question have in com
   (10–300 characters; it is recorded).
 
 ### 5. Fact-check
-`POST /opportunities/{id}/verify` (body `{}`), poll the job. Then read `verification` for this id from
-`GET /gaps`, and the findings from `GET /opportunities/{id}` → `factCheckJson` (see "What the fields mean").
+`POST /opportunities/{id}/verify` (body `{}`), poll the job. Then read `verification` and `factCheck`
+from `GET /opportunities/{id}` (see "What the fields mean").
 
 ### 6. Fix flagged claims (at most twice)
 If `verification` is `has_unsupported_claims`:
-`POST /opportunities/{id}/revise` with `{ "fixFactCheckFindings": true }` (or `{ "instruction": "…" }`
-for a specific change), poll the job, then **verify again** (step 5). After two rounds that still fail,
-stop and hand the draft to the user with the remaining findings listed.
+`POST /opportunities/{id}/revise` with `{ "fixFactCheckFindings": true, "mode": "remove" }`, poll the
+job, then **verify again** (step 5). `remove` deletes each sentence that holds a flagged claim: no model
+call, no credits, and it cannot add new claims. The job's `errorDetail` reads `removed=N,notFound=M`.
+Use the default rewrite mode (omit `mode`, 1 credit) only when removing would gut the page. A rewrite
+can bring in new claims. For a specific change, send `{ "instruction": "…" }` instead.
+After two rounds that still fail, stop and hand the draft to the user with the remaining findings listed.
+Every revise is a revertable revision.
 (If `revise` returns 404, this account's API version does not have it yet — hand the draft to the user.)
 
 ### 7. Propose for publishing
