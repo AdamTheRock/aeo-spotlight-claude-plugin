@@ -56,8 +56,10 @@ under `daily_credit_ceiling`; "low balance" = under 30 credits.
 - Fact-check findings are on `GET /opportunities/{id}` in the `factCheck` object
   (`runAt`, `hasUnsupported`, `findings`; null when no live check exists). The same item also carries
   `verification`. (`factCheckJson` is the same report as a string, kept for older clients.) Each finding has `claim`, `support` (`unsupported` or `uncertain`), `source` (`deterministic` =
-  a figure not found in any source; `judge` = a claim the sources don't support) and `reason`. Both
-  `unsupported` and `uncertain` findings block publishing.
+  a figure not found in any source; `judge` = a claim the sources don't support) and `reason`.
+  `unsupported` findings block publishing (`verification` = `has_unsupported_claims`). `uncertain`
+  findings don't block (`verification` can be `passed`). They are listed for the person who approves,
+  so mention them in your report.
 - `groundingBasis` / `groundingRequirement.satisfied` on `GET /opportunities/{id}` tell you whether a draft
   was written from sources. `groundingBasis: "none"` or `satisfied: false` = no sources.
 
