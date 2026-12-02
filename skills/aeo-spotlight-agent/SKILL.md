@@ -35,6 +35,10 @@ at a time. **It never publishes on its own: it proposes, and a person approves.*
    rank", or that you "closed the gap". Say what the data shows and what you did.
 5. **Ask before anything irreversible or unusual** (dismissing many suggestions, low-authority overrides,
    spending beyond one draft).
+6. **When you stop, say so first.** If you stop on a draft (fact-check still failing, a limit, no sources,
+   out of credits), the FIRST line of your reply or report is: "I stopped: <draft> needs you — <the one thing
+   to do>." Never let a stop read like "nothing happened". If you run unattended and write a report, that
+   line goes at the top, above everything else.
 
 ## How async actions work
 
@@ -159,4 +163,4 @@ Dates and `spent_today` are in UTC.
 | 422 `validation_error` | Bad request body | Read `message`, fix, retry once |
 | job `grounding_insufficient` | Not enough trustworthy sources | Step 4 |
 | job `nothing_to_fix` | No flagged claims | Verify again; it may already pass |
-| job `revision_limit` | Too many revisions today | Hand to the user |
+| job `revision_limit` | Too many paid rewrites: a daily cap per account, or 5 per draft in any 7 days. Removing flagged sentences (`"mode": "remove"`) is free and never limited | Use `remove` if findings remain; otherwise hand to the user |
